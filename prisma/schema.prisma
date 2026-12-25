@@ -1,0 +1,183 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+}
+
+enum MessageStatus {
+  UNREAD
+  READ
+  REPLIED
+  ARCHIVED
+}
+
+enum ProfileSectionType {
+  ABOUT
+  HISTORY
+  VISION
+  MISSION
+  VALUES
+  ADDITIONAL
+}
+
+model User {
+  id           String          @id @default(cuid())
+  name         String
+  email        String          @unique
+  passwordHash String          @map("password_hash")
+  role         UserRole        @default(ADMIN)
+  createdAt    DateTime        @default(now()) @map("created_at")
+  updatedAt    DateTime        @updatedAt @map("updated_at")
+  activities   AdminActivity[]
+
+  @@map("users")
+}
+
+model HomeContent {
+  id                String   @id @default("default")
+  companyName       String   @map("company_name")
+  heroEyebrow       String?  @map("hero_eyebrow")
+  heroHeadline      String   @map("hero_headline")
+  heroDescription   String   @map("hero_description") @db.Text
+  heroImageUrl      String?  @map("hero_image_url")
+  heroImagePublicId String?  @map("hero_image_public_id")
+  primaryCtaLabel   String   @default("Pelajari Lebih Lanjut") @map("primary_cta_label")
+  secondaryCtaLabel String   @default("Hubungi Kami") @map("secondary_cta_label")
+  overviewEyebrow   String?  @map("overview_eyebrow")
+  overviewTitle     String   @map("overview_title")
+  overviewContent   String   @map("overview_content") @db.Text
+  overviewImageUrl  String?  @map("overview_image_url")
+  highlightsJson    Json?    @map("highlights_json")
+  closingEyebrow    String?  @map("closing_eyebrow")
+  closingTitle      String   @map("closing_title")
+  closingDescription String  @map("closing_description") @db.Text
+  closingCtaLabel   String   @default("Hubungi Kami") @map("closing_cta_label")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("home_contents")
+}
+
+model CompanyProfile {
+  id            String             @id @default(cuid())
+  sectionKey    String             @unique @map("section_key")
+  sectionType   ProfileSectionType @map("section_type")
+  eyebrow       String?
+  title         String
+  content       String             @db.Text
+  imageUrl      String?            @map("image_url")
+  imagePublicId String?            @map("image_public_id")
+  sortOrder     Int                @default(0) @map("sort_order")
+  isPublished   Boolean            @default(true) @map("is_published")
+  createdAt     DateTime           @default(now()) @map("created_at")
+  updatedAt     DateTime           @updatedAt @map("updated_at")
+
+  @@index([sectionType, sortOrder])
+  @@map("company_profiles")
+}
+
+model BusinessField {
+  id            String   @id @default(cuid())
+  title         String
+  summary       String
+  description   String   @db.Text
+  iconName      String?  @map("icon_name")
+  imageUrl      String?  @map("image_url")
+  imagePublicId String?  @map("image_public_id")
+  sortOrder     Int      @default(0) @map("sort_order")
+  isPublished   Boolean  @default(true) @map("is_published")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([sortOrder])
+  @@map("business_fields")
+}
+
+model GalleryCategory {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  sortOrder   Int       @default(0) @map("sort_order")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  galleries   Gallery[]
+
+  @@index([sortOrder])
+  @@map("gallery_categories")
+}
+
+model Gallery {
+  id            String           @id @default(cuid())
+  title         String
+  description   String?          @db.Text
+  imageUrl      String           @map("image_url")
+  imagePublicId String?          @map("image_public_id")
+  categoryId    String?          @map("category_id")
+  category      GalleryCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  sortOrder     Int              @default(0) @map("sort_order")
+  isFeatured    Boolean          @default(false) @map("is_featured")
+  isPublished   Boolean          @default(true) @map("is_published")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+
+  @@index([categoryId, isPublished, sortOrder])
+  @@map("galleries")
+}
+
+model ContactMessage {
+  id        String        @id @default(cuid())
+  fullName  String        @map("full_name")
+  email     String
+  phone     String
+  subject   String
+  message   String        @db.Text
+  status    MessageStatus @default(UNREAD)
+  notes     String?       @db.Text
+  createdAt DateTime      @default(now()) @map("created_at")
+  updatedAt DateTime      @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@map("contact_messages")
+}
+
+model CompanySetting {
+  id              String   @id @default("default")
+  companyName     String   @map("company_name")
+  tagline         String?
+  address         String   @db.Text
+  phone           String
+  email           String
+  whatsappNumber  String   @map("whatsapp_number")
+  whatsappMessage String   @map("whatsapp_message") @db.Text
+  officeHours     String?  @map("office_hours")
+  mapsEmbedUrl    String?  @map("maps_embed_url") @db.Text
+  additionalInfo  String?  @map("additional_info") @db.Text
+  logoUrl         String?  @map("logo_url")
+  seoTitle        String?  @map("seo_title")
+  seoDescription  String?  @map("seo_description") @db.Text
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("company_settings")
+}
+
+model AdminActivity {
+  id        String   @id @default(cuid())
+  userId    String?  @map("user_id")
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  entity    String
+  entityId  String?  @map("entity_id")
+  summary   String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("admin_activities")
+}

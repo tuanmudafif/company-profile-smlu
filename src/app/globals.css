@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+:root {
+  --primary-blue: #0b3d91;
+  --secondary-blue: #1565c0;
+  --light-blue: #eaf3ff;
+  --surface-tint: #f5f8fd;
+  --dark-navy: #071b35;
+  --text-gray: #64748b;
+  --background: #ffffff;
+  --foreground: #071b35;
+  --border-subtle: rgba(7, 27, 53, 0.08);
+}
+
+@theme inline {
+  --color-primary-blue: #0b3d91;
+  --color-secondary-blue: #1565c0;
+  --color-light-blue: #eaf3ff;
+  --color-surface-tint: #f5f8fd;
+  --color-dark-navy: #071b35;
+  --color-text-gray: #64748b;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter), "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: var(--font-plus-jakarta), "Plus Jakarta Sans", var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background-color: #eaf3ff;
+  color: #0b3d91;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.glass-nav {
+  background-color: rgba(255, 255, 255, 0.78);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(7, 27, 53, 0.08);
+}
+
+.glass-nav-dark {
+  background-color: rgba(7, 27, 53, 0.42);
+  backdrop-filter: saturate(150%) blur(14px);
+  -webkit-backdrop-filter: saturate(150%) blur(14px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.apple-shadow {
+  box-shadow: 0 24px 60px -20px rgba(7, 27, 53, 0.14), 0 4px 16px -4px rgba(7, 27, 53, 0.06);
+}
+
+.apple-shadow-soft {
+  box-shadow: 0 12px 36px -16px rgba(11, 61, 145, 0.12), 0 2px 8px -2px rgba(7, 27, 53, 0.04);
+}
